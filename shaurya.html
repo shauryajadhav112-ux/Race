@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Car Racing Game</title>
+
+<style>
+body {
+    background: lightblue;
+    text-align: center;
+    font-family: Arial;
+}
+
+canvas {
+    background: gray;
+    border: 5px solid black;
+}
+
+button {
+    padding: 12px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏎️ Car Racing Game</h1>
+<h2>Score: <span id="score">0</span></h2>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<p>Use LEFT and RIGHT arrow keys to move!</p>
+<button onclick="restart()">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let car = { x: 175, y: 420, w: 50, h: 70 };
+let enemy = { x: 100, y: -100, w: 50, h: 70 };
+let score = 0;
+let speed = 4;
+let gameOver = false;
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft" && car.x > 0)
+        car.x -= 25;
+
+    if (e.key === "ArrowRight" && car.x < 350)
+        car.x += 25;
+});
+
+function drawCar(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 50, 70);
+
+    ctx.fillStyle = "lightblue";
+    ctx.fillRect(x + 10, y + 10, 30, 18);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(x - 5, y + 12, 8, 18);
+    ctx.fillRect(x + 47, y + 12, 8, 18);
+    ctx.fillRect(x - 5, y + 45, 8, 18);
+    ctx.fillRect(x + 47, y + 45, 8, 18);
+}
+
+function draw() {
+    ctx.clearRect(0, 0, 400, 500);
+
+    // Road lines
+    ctx.fillStyle = "white";
+    ctx.fillRect(195, 0, 10, 500);
+
+    // Player car
+    drawCar(car.x, car.y, "red");
+
+    // Enemy car
+    drawCar(enemy.x, enemy.y, "yellow");
+
+    if (gameOver) {
+        ctx.fillStyle = "white";
+        ctx.font = "35px Arial";
+        ctx.fillText("GAME OVER!", 90, 250);
+        return;
+    }
+
+    enemy.y += speed;
+
+    if (enemy.y > 500) {
+        enemy.y = -100;
+        enemy.x = Math.random() * 350;
+        score++;
+        document.getElementById("score").innerText = score;
+    }
+
+    // Collision detection
+    if (
+        car.x < enemy.x + 50 &&
+        car.x + 50 > enemy.x &&
+        car.y < enemy.y + 70 &&
+        car.y + 70 > enemy.y
+    ) {
+        gameOver = true;
+    }
+
+    requestAnimationFrame(draw);
+}
+
+function restart() {
+    car.x = 175;
+    enemy.y = -100;
+    score = 0;
+    speed = 4;
+    gameOver = false;
+    document.getElementById("score").innerText = 0;
+    draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>
